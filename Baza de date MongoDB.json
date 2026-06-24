@@ -1,0 +1,42 @@
+{
+  "type": "Compass Connections",
+  "version": {
+    "$numberInt": "1"
+  },
+  "connections": [
+    {
+      "id": "12b4c927-90e7-4d59-a201-2bbda08ac5a0",
+      "lastUsed": {
+        "$date": {
+          "$numberLong": "1782319546118"
+        }
+      },
+      "favorite": {
+        "name": "EABD-MongoDB Interfata Compass",
+        "color": "color4"
+      },
+      "savedConnectionType": "recent",
+      "connectionOptions": {
+        "connectionString": "mongodb://localhost:27017/",
+        "oidc": {}
+      }
+    },
+    {
+      "id": "dd837caa-ceb2-4aee-b220-61742c3c3557",
+      "lastUsed": {
+        "$date": {
+          "$numberLong": "1782319912107"
+        }
+      },
+      "favorite": {
+        "name": "EABD - MongoDB Interfata Compass",
+        "color": "color4"
+      },
+      "savedConnectionType": "favorite",
+      "connectionOptions": {
+        "connectionString": "mongodb://localhost:27017/",
+        "oidc": {}
+      }
+    }
+  ]
+}
