@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <style>
+    body { 
+        font-family: 'Segoe UI', sans-serif; 
+        background: #e6f0fc; 
+        margin: 15px; 
+        color: #333;
+        font-size: 14px;
+    }
+    
+    .card { 
+        background: rgb(203, 221, 240); 
+        padding: 18px; 
+        border-radius: 10px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+        margin-bottom: 20px;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        margin-top: 10px; 
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    th { 
+        background: rgb(3, 18, 100); 
+        color: white; 
+        padding: 10px 12px; 
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    td { 
+        padding: 8px 12px; 
+        border-bottom: 1px solid #eee;
+    }
+
+
+    tr:hover td { 
+        background: #f1f7ff; 
+        transition: background 0.2s;
+    }
+
+    .badge { 
+        background: #d6ebfb; 
+        color: rgb(3, 18, 100);
+        padding: 3px 8px; 
+        border-radius: 4px; 
+        font-size: 11px; 
+        margin-right: 4px; 
+        border: 1px solid #b3d7ff; 
+        font-weight: bold; 
+    }
+
+    .btn { 
+        padding: 6px 12px; 
+        border-radius: 5px; 
+        text-decoration: none; 
+        font-weight: bold; 
+        font-size: 11px; 
+        display: inline-block; 
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+        filter: brightness(1.2);
+        transform: translateY(-1px);
+    }
+
+    .btn-edit { background: #000; color: #fff; }
+    .btn-del { background: rgb(3, 18, 100); color: #fff; }
+
+    .m-container { 
+        display: flex; 
+        gap: 5px; 
+        margin: 12px 0; 
+    }
+
+    .m-btn { 
+        flex: 1; 
+        padding: 10px; 
+        cursor: pointer; 
+        border: 1px solid #000; 
+        background: white; 
+        font-weight: bold;
+        border-radius: 6px;
+        transition: 0.2s;
+    }
+
+    .m-btn.active { 
+        background: rgb(13, 1, 93); 
+        color: white; 
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+    }
+
+    .grid { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 15px; 
+    }
+
+    input { 
+        width: 100%; 
+        padding: 10px; 
+        margin: 5px 0; 
+        border: 1px solid #ccc; 
+        border-radius: 6px; 
+        box-sizing: border-box; 
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    input:focus {
+        border-color: rgb(3, 18, 100);
+        outline: none;
+        background: #f8fbff;
+    }
+
+    .label-adaugare {
+        display: block;
+        font-size: 12px;
+        color: #000;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .coloana-adaugare { flex: 1; }
+</style>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Stop & Wash - Admin</h1>
+        <a href="{{ url_for('logout') }}" style="color:rgb(3, 18, 100); font-weight:bold;">Logout</a>
+    </div>
+
+
+    <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+        <h2 style="margin: 0;">Clienți și Achiziții</h2>
+        
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+            <button onclick="genereazaGraficAI()" id="aiBtn" style="background: rgb(3, 18, 100); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+            Generează Grafic AI
+            </button>
+            
+            <div style="position: relative;">
+                <input type="text" id="filtruTabel" placeholder="Caută nume, marcă, nr. inmat..." 
+                       style="width: 250px; padding: 8px 10px 8px 30px; border: 1px solid #d6ebfb; border-radius: 5px; margin: 0;">
+                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #888;"></span>
+            </div>
+            <a href="{{ url_for('descarca_pdf') }}" 
+           style="padding: 8px 15px; background-color: rgb(3, 18, 100); color: white; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center;">
+           PDF Raport
+        </a>
+        </div>
+    </div>
+
+    <div id="containerGrafic" style="display:none; margin-bottom: 30px; padding: 20px; border: 1px dashed #ccc; border-radius: 10px; background:#d6ebfb;">
+        <canvas id="canvasAI" height="100"></canvas>
+        <p id="insightAI" style="text-align: center; color: #776b6b; font-style: italic; margin-top: 10px;"></p>
+    </div>
+   <table id="tabelAchizitii">
+        <thead>
+            <tr>
+                <th>ID</th><th>Client</th><th>Marcă</th><th>Model</th><th>Nr. Inmat</th><th>Data Prestare</th><th>Angajat Prestator</th><th>Timp Executie</th><th>Servicii</th><th>Suma</th><th>Metodă Plată</th><th>Utilizări rămase</th><th>Acțiuni</th>
+            </tr>
+        </thead>
+            <tbody>
+                {% for a in all_achizitii %}
+                <tr>
+                    <td>{{ a.ID_Client }}</td>
+                    <td>{{ a.Nume_C }}</td>
+                    <td>{{ a.Marca }}</td>
+                    <td>{{ a.Model }}</td>
+                    <td><strong>{{ a.Nr_Inmatriculare }}</strong></td>
+
+<td>
+    {% if a.Data_P %}
+        {% if a.Data_P is string %}
+            {{ a.Data_P[:10] }}
+        {% else %}
+            {{ a.Data_P.strftime('%Y-%m-%d') }}
+        {% endif %}
+    {% else %}
+        <span style="color: #170553;">Fără dată</span>
+    {% endif %}
+</td>
+
+<td>
+    {% set ns = namespace(gasit=false) %}
+    
+    {% for ang in all_angajati %}
+        {% if ang._id|string|trim == a.Cod_Angajat|string|trim %}
+            <strong>{{ ang.nume_ang }} {{ ang.prenume_angajat or "" }}</strong>
+            {% set ns.gasit = true %}
+        {% endif %}
+    {% endfor %}
+
+    {% if not ns.gasit %}
+        <span style="color: #260667; font-weight: bold;">
+            {% if a.Cod_Angajat %}
+                ID Inexistent ({{ a.Cod_Angajat }})
+            {% else %}
+                Angajat Nesetat
+            {% endif %}
+        </span>
+    {% endif %}
+</td>
+<td>
+    <span class="badge bg-info text-dark">
+        <i class="bi bi-clock"></i> 
+        {{ a.Timp_Executie if a.Timp_Executie else '30 min' }}
+    </span>
+</td>
+
+
+                    <td>
+    {% for p in a.Produse_Folosite %}
+        <div class="badge">{{ p }}</div>
+    {% endfor %}
+ </td>
+                    <td style="color: black; font-weight: bold;">{{ a.Suma }} Lei</td>
+                    <td>{{ a.Metoda_Plata }}</td>
+                    <td>{{ a.Utilizari }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_achizitie', client_id=a.ID_Client, id_ach=a.ID_Achizitie) }}" class="btn btn-edit">Editează</a>
+                        <a href="{{ url_for('sterge_achizitie', client_id=a.ID_Client, id_ach=a.ID_Achizitie) }}" class="btn btn-del" onclick="return confirm('Ștergi?')">Șterge</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>+ Client Nou</h3>
+            <form action="{{ url_for('add_client') }}" method="POST" id="addForm">
+                <input type="number" name="id" placeholder="ID Client" required>
+                <input type="text" name="nume" placeholder="Nume" required>
+                <input type="text" name="prenume" placeholder="Prenume" required>
+                <input type="text" name="marca" placeholder="Marcă">
+                <input type="text" name="model" placeholder="Model">
+                <input type="text" name="nr_inmat" placeholder="Nr. Înmatriculare">
+                <input type="date" name="data_prestare" required>
+    <div class="coloana-adaugare">
+        <label class="label-adaugare"  style="font-weight: bold; color: rgb(3, 18, 100);">Angajat</label>
+        <select name="cod_angajat" class="select-adaugare" required>
+            <option value="">Alege angajat</option>
+            {% for ang in angajati %}
+    <option value="{{ ang._id }}">
+        {{ ang.nume_ang }} {{ ang.prenume_angajat }}
+    </option>
+{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+    <label class="form-label" style="font-weight: bold; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;color: rgb(3, 18, 100);">Durată Serviciu:</label>
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-clock"></i></span>
+        <input type="text" name="timp_serviciu" class="form-control" placeholder="ex: 30 min" value="30 min">
+    </div>
+</div>
+                <div style="background:white; padding:10px; margin-top:10px;">
+                    <label style="display: block; font-weight: bold; text-transform: uppercase; font-size: 12px; margin-bottom: 10px; color: rgb(3, 18, 100);">Produse:</label>
+                    {% for o in optiuni %}
+             <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; margin-bottom: 8px; cursor: pointer;">
+            <input type="checkbox" name="produse_alese" value="{{ o.nume }}" data-pret="{{ o.pret }}" class="calc" style="margin: 0; width: 18px; height: 18px;"> 
+            <span style="font-size: 14px;">
+    <strong>{{ o.nume }}</strong> ({{ o.pret }} Lei)
+                     </span>
+          </label>
+  {% endfor %}
+                </div>
+                <label style="font-weight: bold; color: rgb(3, 18, 100);">Pachet Utilizări:</label>
+                <div class="m-container">
+                    {% for i in range(1, 11) %}
+                    <button type="button" class="m-btn {% if i==1 %}active{% endif %}" onclick="setM('{{ i }}', 'add', this)">{{ i }}</button>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="utilizari" id="u_add" value="1">
+                <input type="number" step="0.01" name="suma" id="s_add" readonly placeholder="Suma Totală" style="background:white;">
+                <label for="m_plata"  style="font-weight: bold; color: rgb(3, 18, 100);">Metoda Plată:</label>
+<select name="metoda_plata" id="m_plata" style="width: 100%; padding: 8px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #ccc; background-color: #f9f9f9;">
+    <option value="Cash">Cash</option>
+    <option value="Card">Card</option>
+</select>
+                <button type="submit" style="width:100%; padding:15px; background:rgb(3, 18, 100); color:white; border:none; margin-top:10px; cursor:pointer;">ADĂUGĂ</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Personal (Angajați)</h3>
+            <form action="{{ url_for('add_angajat') }}" method="POST">
+                <div style="display:flex; gap:5px;">
+                    <input type="number" name="id" placeholder="ID" required style="width:60px;">
+                    <input type="text" name="n" placeholder="Nume" required>
+                    <input type="text" name="p" placeholder="Prenume" required>
+                </div>
+                <input type="text" name="t" placeholder="Telefon">
+                <button type="submit" style="width:100%; padding:10px; background:rgb(3, 18, 100);; color:white; border:none; cursor:pointer;">+ ADĂUGĂ ANGAJAT</button>
+            </form>
+            <table>
+                <thead><tr><th>ID</th><th>Nume</th><th>Tel</th><th>Acțiuni</th></tr></thead>
+                <tbody>
+                    {% for ang in all_angajati %}
+                    <tr>
+                        <td>{{ ang._id }}</td>
+                        <td>{{ ang.nume_ang }} {{ ang.prenume_angajat }}</td>
+                        <td>{{ ang.telefon_angajat or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_angajat', id=ang._id) }}" class="btn btn-edit">Editeaza</a>   
+                            <a href="{{ url_for('sterge_angajat', id=ang._id) }}" class="btn btn-del"  onclick="return confirm('Ștergi?')">Sterge</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+           <div class="card-stat">
+    <h3>Gestionare Produse</h3>
+
+    <form action="{{ url_for('gestioneaza_produse') }}" method="POST" style="margin-bottom: 20px;">
+        <input type="hidden" name="actiune" value="adauga">
+        <input type="text" name="nume_produs" placeholder="Nume produs" required>
+        <input type="number" name="pret_nou" placeholder="Pret" required>
+        <button type="submit" class="btn-custom" style="background:rgb(3, 18, 100); color:white; padding: 0 20px;">+ Adaugă</button>
+    </form>
+
+    <hr>
+
+    <table>
+        {% for o in optiuni %}
+        <tr>
+            <td><strong>{{ o.nume }}</strong></td>
+            <td>{{ o.pret }} Lei</td>
+            <td style="text-align: right;">
+                <form action="{{ url_for('gestioneaza_produse') }}" method="POST" style="display:inline;">
+                    <input type="hidden" name="actiune" value="sterge">
+                    <input type="hidden" name="nume_produs" value="{{ o.nume }}">
+                    <button type="submit" style="background:rgb(3, 18, 100); color:white; border:none; border-radius:5px; cursor:pointer;">Șterge</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+        </div>
+    </div>
+
+<div class="card">
+    <h2 style="color:black ; padding-left: 15px;">
+    Recenzii ({{ recenzii|length }})
+    </h2>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 0 20px rgba(0,0,0,0.05); background: white;">
+        <thead>
+            <tr style="background-color: #0c0757; color: white; text-align: left;">
+                <th style="padding: 15px; border-radius: 10px 0 0 0;">Client</th>
+                <th style="padding: 15px; border-radius: 0 10px 0 0;">Mesaj Review</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in recenzii %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 15px; font-weight: bold; width: 30%;">
+                    {{ c.nume }} {{ c.prenume }}
+                </td>
+                <td style="padding: 15px; font-style: italic; color: #34495e;">
+                    "{{ c.review }}"
+                </td>
+            </tr>
+            {% endfor %}
+            
+            {% if recenzii|length == 0 %}
+            <tr>
+                <td colspan="2" style="padding: 30px; text-align: center; color: #999;">
+                    Momentan nu există review-uri scrise.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function setM(v, tip, el) {
+            document.getElementById('u_' + tip).value = v;
+            el.parentElement.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            updateS(tip);
+        }
+        function updateS(tip) {
+            let t = 0;
+            document.querySelectorAll('#' + tip + 'Form .calc:checked').forEach(c => t += parseFloat(c.dataset.pret));
+            let m = parseInt(document.getElementById('u_' + tip).value);
+            document.getElementById('s_' + tip).value = (t * m).toFixed(2);
+        }
+        document.querySelectorAll('.calc').forEach(c => c.addEventListener('change', () => updateS('add')));
+
+        let chartInstanta = null; 
+
+async function genereazaGraficAI() {
+    const btn = document.getElementById('aiBtn');
+    const container = document.getElementById('containerGrafic');
+    const insightP = document.getElementById('insightAI');
+    
+    btn.disabled = true;
+    btn.innerText = " Analizez datele...";
+
+    try {
+        const response = await fetch('/admin/analiza_venituri_ai');
+        const data = await response.json();
+
+        if (data.error) {
+            alert("Eroare OpenAI: " + data.error);
+            return;
+        }
+
+        container.style.display = 'block';
+        if (chartInstanta) {
+            chartInstanta.destroy();
+        }
+
+        const ctx = document.getElementById('canvasAI').getContext('2d');
+        
+        chartInstanta = new Chart(ctx, {
+            type: 'line', 
+            data: {
+                labels: data.labels, 
+                datasets: [{
+                    label: 'Venituri (Lei)',
+                    data: data.data, 
+                    borderColor: '#031264', 
+                    backgroundColor: 'rgb(3, 18, 100)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4 
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // --- SECȚIUNE MODIFICATĂ PENTRU RECOMANDĂRI ---
+        
+        // Construim mesajul de succes cu totalul
+        let continutFinal = `Analiză finalizată: Venit total de ${data.total} Lei.`;
+
+        // Verificăm dacă AI-ul a trimis și recomandări
+        if (data.recomandari && data.recomandari.length > 0) {
+            continutFinal += `<br><br><strong style="color: #031264;">Recomandări Business:</strong><ul style="text-align: left; margin-top: 10px;">`;
+            
+            data.recomandari.forEach(rec => {
+                continutFinal += `<li style="margin-bottom: 5px;">${rec}</li>`;
+            });
+            
+            continutFinal += `</ul>`;
+        }
+
+        // Folosim innerHTML în loc de innerText pentru a permite afișarea listei (ul/li)
+        insightP.innerHTML = continutFinal;
+
+    } catch (error) {
+        console.error("Eroare:", error);
+        alert("Serverul nu răspunde. Verifică terminalul Python.");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Generează Grafic AI";
+    }
+}
+
+    document.getElementById('filtruTabel').addEventListener('keyup', function() {
+        const textCautat = this.value.toLowerCase();
+        const tabel = document.getElementById('tabelAchizitii');
+        const randuri = tabel.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+        for (let i = 0; i < randuri.length; i++) {
+            let gasit = false;
+            const celule = randuri[i].getElementsByTagName('td');
+            for (let j = 0; j < 5; j++) {
+                if (celule[j]) {
+                    const textCelula = celule[j].textContent || celule[j].innerText;
+                    if (textCelula.toLowerCase().indexOf(textCautat) > -1) {
+                        gasit = true;
+                        break;
+                    }
+                }
+            }
+            randuri[i].style.display = gasit ? "" : "none";
+        }
+    });
+    </script>
+</body>
+</html>

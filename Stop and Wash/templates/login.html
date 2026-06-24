@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autentificare | Spălătorie Auto</title>
+    <style>
+
+        body {
+    font-family: 'Segoe UI';
+    background: linear-gradient(rgba(22, 77, 132, 0.8), rgba(102, 161, 220, 0.8)), 
+                url('/static/spalatorie.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+   .login-card {
+    background: rgba(127, 163, 212, 0.95); 
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 45px 45px rgba(0, 0, 0, 0.4);
+    width: 100%;
+    max-width: 350px;
+    text-align: center;
+    backdrop-filter: blur(10px); 
+}
+        h2 { color: #0c0c0c; margin-bottom: 25px; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2); }
+        .input-group { text-align: left; margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #030303; font-size: 14px; font-weight: bold;}
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #b6aceb;
+            border-radius: 10px;
+            box-sizing: border-box;
+            transition: border 0.3s;
+        }
+        input:focus { border-color: #659cc6; outline: none; }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background:rgb(3, 18, 100);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        .btn-login:hover { background: #48698b; }
+        .error-msg {
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2> STOP & WASH</h2>
+        
+        {% if error %}
+            <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="input-group">
+                <label for="user_id">ID</label>
+                <input type="text" id="user_id" name="user_id"  required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Parolă</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn-login">Autentificare</button>
+        </form>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Review - Stop & Wash</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background:  #e6f0fc; }
+        .box { background: rgb(203, 221, 240); padding: 30px; border-radius: 10px; display: inline-block; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        textarea { width: 300px; height: 100px; border: 1px solid rgb(203, 221, 240); padding: 10px; border-radius: 5px; font-size: 16px; }
+        .btn-send { background: rgb(3, 18, 100); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-send:hover { background: #10a1d5; }
+        .btn-back { display: block; margin-top: 15px; color: black; text-decoration: none; font-size: 14px; }
+        .btn-back:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>Scrie părerea ta</h3>
+        <form action="{{ url_for('salveaza_review', id_client=id_client) }}" method="POST">
+            <textarea name="mesaj_review" placeholder="Cum a fost experiența la noi?" required></textarea>
+            <br><br>
+            <button type="submit" class="btn-send">Trimite Review</button>
+        </form>
+        
+        <a href="{{ url_for('profil_client', id_client=id_client) }}" class="btn-back">← Înapoi la pagina mea</a>
+    </div>
+</body>
+</html>

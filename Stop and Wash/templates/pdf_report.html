@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 11px; }
+        th { background-color: #34495e; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .footer { margin-top: 30px; font-size: 11px; text-align: center; color: #7f8c8d; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Raport Activitate STOP & WASH</h1>
+    <div class="subtitle">Generat la data: {{ range(1, 31) | random }}.04.2026</div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Client</th>
+                <th>Vehicul</th>
+                <th>Data</th>
+                <th>Angajat</th>
+                <th>Timp</th>
+                <th>Produse folosite</th>
+                <th>Suma</th>
+                <th>Utilizări</th>
+                <th>Plata</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in all_achizitii %}
+            <tr>
+                <td>{{ a.ID_Client }}</td>
+                <td>{{ a.Nume_C }}</td>
+                <td>{{ a.Marca }} {{ a.Model }}<br>({{ a.Nr_Inmatriculare }})</td>
+                <td>{{ (a.Data_P | string)[:10] }}</td>
+                <td>
+                    {% set ns = namespace(found=false) %}
+                    {% for ang in all_angajati %}
+                        {% if ang._id|string|trim == a.Cod_Angajat|string|trim %}
+                            {{ ang.nume_ang }} {{ ang.prenume_angajat }}
+                            {% set ns.found = true %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if not ns.found %} - {% endif %}
+                </td>
+                <td>{{ a.Timp_Executie if a.Timp_Executie else '30 min' }}</td>
+                <td>
+                    {% if a.Produse_Folosite %}
+                        {% for p in a.Produse_Folosite %}
+                            <div>• {{ p }}</div>
+                        {% endfor %}
+                    {% else %} - {% endif %}
+                </td>
+                <td style="white-space: nowrap;">{{ a.Suma }} RON</td>
+                <td>{{ a.Utilizari }}</td>
+                <td>{{ a.Metoda_Plata }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Document generat automat de sistemul de gestiune al spalatoriei STOP & WASH.
+    </div>
+</body>
+</html>

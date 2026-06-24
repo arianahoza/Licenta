@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <style>
+    /* Stil general body - compactat padding-ul */
+    body { 
+        font-family: 'Segoe UI', sans-serif; /* Font mai modern */
+        background: #e6f0fc; 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; /* Centrare verticală pt ecran complet */
+        min-height: 100vh; /* Ocupă tot ecranul */
+        margin: 0; 
+        padding: 20px; /* Padding redus */
+        color: #333;
+    }
+
+    /* Card compact, dinamic și bine definit */
+    .card { 
+        background: rgb(203, 221, 240); 
+        padding: 25px; /* Padding mai strâns */
+        border-radius: 10px; /* Colțuri rotunjite uniform */
+        width: 100%; /* Responsive */
+        max-width: 420px; /* Puțin mai îngust pt un aspect mai legat */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); /* Umbră mai fină */
+        border: 1px solid rgba(255,255,255,0.5); /* Contur subtil */
+        transition: box-shadow 0.3s ease; /* Tranziție umbră */
+    }
+
+    /* Efect subtil la hover pe card */
+    .card:hover {
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    /* Label bold, text mic și uppercase pentru aspect profesional */
+    label { 
+        display: block; 
+        margin-top: 12px; /* Spațiu mai mic */
+        font-weight: bold; 
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #000;
+        letter-spacing: 0.5px;
+    }
+
+    /* Input compact, bold și dinamic */
+    input { 
+        width: 100%; 
+        padding: 10px; /* Padding standard */
+        margin-top: 4px; /* Spațiu mic */
+        border: 1px solid #ccc; /* Contur mai definit */
+        border-radius: 6px; 
+        box-sizing: border-box; 
+        font-size: 14px;
+        font-weight: bold; /* Text îngroșat */
+        transition: all 0.2s ease; /* Tranziție fluidă */
+        background: #fdfdfd;
+    }
+
+    /* Efect de focus dinamic pe input */
+    input:focus {
+        border-color: rgb(3, 18, 100); /* Albastru închis */
+        outline: none;
+        background: #f8fbff; /* Fundal foarte deschis */
+        box-shadow: 0 0 0 3px rgba(3, 18, 100, 0.1); /* Efect de halo */
+    }
+
+    /* Container butoane meniu strâns */
+    .m-container { 
+        display: flex; 
+        gap: 3px; 
+        margin-top: 8px; /* Spațiu mai mic */
+    }
+
+    /* Buton meniu compact și interactiv */
+    .m-btn { 
+        flex: 1; 
+        padding: 9px; /* Padding compact */
+        cursor: pointer; 
+        border: 1px solid #000; /* Contur negru definit */
+        background: white; 
+        border-radius: 6px; 
+        font-weight: bold;
+        font-size: 12px;
+        text-transform: uppercase;
+        transition: all 0.2s ease;
+    }
+
+    /* Efect de hover pe butoane inactive */
+    .m-btn:hover:not(.active) {
+        background: #f0f0f0;
+        transform: translateY(-1px);
+    }
+
+    /* Buton activ (selectat) dinamic */
+    .m-btn.active { 
+        background: rgb(3, 18, 100); 
+        color: white; 
+        border-color: rgb(3, 18, 100);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    }
+</style>
+</head>
+<body>
+    <div class="card">
+        <h2>Editează Client</h2>
+        <form method="POST" id="editForm">
+            <input type="text" name="nume" value="{{ client.nume }}">
+            <input type="text" name="prenume" value="{{ client.prenume }}">
+            <input type="text" name="marca" value="{{ vehicul.marca }}" placeholder="Marcă">
+            <input type="text" name="model" value="{{ vehicul.model }}" placeholder="Model">
+            <input type="text" name="nr_inmat" value="{{ vehicul.nr_inmatriculare }}">
+            <label>Data Prestare:</label>
+<input type="date" name="data_prestare" id="data_serviciu" class="form-control" 
+       value="{{ data_precompletata }}" required>
+           <label>Angajat Prestator:</label>
+<select name="cod_angajat" class="form-control" required>
+    <option value="">Alege...</option>
+    {% for angajat in angajati %}
+        <option value="{{ angajat._id }}" 
+            {% if ach and angajat._id|string|trim == ach.cod_angajat|string|trim %} selected {% endif %}>
+            {{ angajat.nume_ang }} {{ angajat.prenume_angajat }}
+        </option>
+    {% endfor %}
+</select>
+<div class="col-md-4">
+    <label class="form-label">Durată Serviciu:</label>
+    <input type="text" name="timp" class="form-control" 
+           value="{{ ach.timp_pt_formular if ach.timp_pt_formular else '30 min' }}"> 
+</div>
+            <div style="background:#f9f9f9; padding:15px; border-radius:8px; margin-top:15px;">
+                <label>Produse:</label>
+                {% for o in optiuni %}
+        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; margin-bottom: 8px; cursor: pointer;">
+        <input type="checkbox" name="produse_alese" value="{{ o.nume }}" data-pret="{{ o.pret }}" class="calc"
+           style="margin: 0; width: 18px; height: 18px;"
+           {% if o.nume in bifate %} checked {% endif %}>
+       <span style="font-weight: bold;">{{ o.nume }} ({{ o.pret }} Lei)</span>
+     </label>
+{% endfor %}
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Metoda Plată:</label>
+    <select name="metoda_plata" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; background-color: #f9f9f9; font-size: 16px;">
+        <option value="Cash" {% if ach.metoda_plata == 'Cash' %} selected {% endif %}>Cash</option>
+        <option value="Card" {% if ach.metoda_plata == 'Card' %} selected {% endif %}>Card</option>
+    </select>
+</div>
+
+            <label>Utilizări Rămase:</label>
+            <div class="m-container">
+                {% for i in range(1, 11) %}
+                <button type="button" class="m-btn {% if ach.utilizari_ramase == i %} active {% endif %}" onclick="setM('{{ i }}', 'edit', this)">{{ i }}</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="utilizari_ramase" id="u_edit" value="{{ ach.utilizari_ramase }}">
+            <input type="number" step="0.01" name="suma" id="s_edit" value="{{ ach.suma }}" readonly style="background:white;">
+
+            <button type="submit" style="width:100%; padding:15px; background: rgb(3, 18, 100); color:white; border:none; margin-top:20px; cursor:pointer; border-radius:8px;">SALVEAZĂ</button>
+        </form>
+    </div>
+    <script>
+        function setM(v, tip, el) {
+            document.getElementById('u_' + tip).value = v;
+            el.parentElement.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            updateS(tip);
+        }
+        function updateS(tip) {
+            let t = 0;
+            document.querySelectorAll('#' + tip + 'Form .calc:checked').forEach(c => t += parseFloat(c.dataset.pret));
+            let m = parseInt(document.getElementById('u_' + tip).value) || 1;
+            document.getElementById('s_' + tip).value = (t * m).toFixed(2);
+        }
+        document.querySelectorAll('.calc').forEach(c => c.addEventListener('change', () => updateS('edit')));
+        window.onload = () => updateS('edit');
+    </script>
+</body>
+</html>

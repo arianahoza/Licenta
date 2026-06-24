@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <style>
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background: #e6f0fc; 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        min-height: 100vh; 
+        margin: 0; 
+        padding: 20px; 
+    }
+
+    .card { 
+        background: rgb(203, 221, 240); 
+        padding: 25px; 
+        border-radius: 10px; 
+        width: 100%;
+        max-width: 350px; /* Am păstrat dimensiunea cerută de tine */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+        border: 1px solid rgba(255,255,255,0.5);
+        transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px); /* Mic efect de plutire */
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    /* Input-uri bold și interactive */
+    input { 
+        width: 100%; 
+        padding: 12px; 
+        margin-top: 10px; 
+        border: 1px solid #ccc; 
+        border-radius: 6px; 
+        box-sizing: border-box; 
+        font-weight: bold; /* Bold-ul tău preferat */
+        font-size: 14px;
+        transition: all 0.2s ease;
+        background: #fdfdfd;
+    }
+
+    input:focus {
+        border-color: rgb(3, 18, 100);
+        outline: none;
+        background: #f8fbff;
+        box-shadow: 0 0 0 3px rgba(3, 18, 100, 0.1);
+    }
+
+    /* Buton mare, "smecher" și dinamic */
+    button { 
+        width: 100%; 
+        padding: 14px; 
+        background: rgb(3, 18, 100); 
+        color: white; 
+        border: none; 
+        margin-top: 20px; 
+        cursor: pointer; 
+        border-radius: 6px; 
+        font-weight: bold;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(3, 18, 100, 0.2);
+    }
+
+    button:hover {
+        background: rgb(5, 25, 130); /* Un pic mai deschis la hover */
+        box-shadow: 0 6px 15px rgba(3, 18, 100, 0.3);
+        transform: scale(1.02); /* Se mărește fff puțin */
+    }
+
+    button:active {
+        transform: scale(0.98); /* Efect de apăsare reală */
+    }
+</style>
+</head>
+<body>
+    <div class="card">
+        <h3>Editează Angajat {{ angajat._id }}</h3>
+        <form method="POST">
+            <input type="text" name="n" value="{{ angajat.nume_ang }}" placeholder="Nume" required>
+            <input type="text" name="p" value="{{ angajat.prenume_angajat }}" placeholder="Prenume" required>
+            <input type="text" name="t" value="{{ angajat.telefon_angajat }}" placeholder="Telefon">
+            <button type="submit">SALVEAZĂ</button>
+            <a href="/admin/report" style="display:block; text-align:center; margin-top:10px; color:rgb(3, 18, 100);">Anulează</a>
+        </form>
+    </div>
+</body>
+</html>

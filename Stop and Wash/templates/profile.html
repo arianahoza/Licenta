@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profilul Meu | {{ client.nume }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+39&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: rgb(3, 18, 100);
+            --bg-color: #e6f0fc;
+            --card-bg:rgb(203, 221, 240);
+        }
+
+        body { 
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+            align-items: flex-start;
+        }
+
+        .btn-custom {
+            display: block;
+            width: 220px;           
+            height: 50px;            
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;       
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            line-height: 50px;       
+            padding: 0;
+        }
+
+        .logout-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .card-stat {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 0.8rem; text-transform: uppercase; padding: 10px; color: #333; }
+        td { padding: 12px 10px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { background: #dceaef; margin-bottom: 5px; padding: 5px 10px; border-radius: 5px; font-size: 0.9rem; }
+
+        #sectiune-card {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+        }
+    </style>
+</head>
+<body>
+
+<div id="sectiune-principala">
+    <div class="sidebar-menu">
+        <a href="{{ url_for('login') }}" class="logout-link">Logout</a>
+        
+        <a href="{{ url_for('scrie_review', id_client=client['_id']) }}" class="btn-custom">
+            Lasă un review
+        </a>
+
+        <button onclick="arataDoarCardul()" class="btn-custom">
+            Vezi Cardul Digital
+        </button>
+    </div>
+
+    <div class="container">
+        <h1 style="text-align: center; margin-bottom: 30px;">{{ client.nume }} {{ client.prenume }}</h1>
+
+        <div class="card-stat">
+            <h2 style="border-bottom: 2px solid #eee; padding-bottom: 10px;">Achizițiile Tale</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sumă</th>
+                        <th>Metodă</th>
+                        <th>Data</th>
+                        <th>Rămase</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ach in client.Achizitie %}
+                    <tr>
+                        <td style="font-weight:bold;">{{ ach.suma }} Lei</td>
+                        <td>{{ ach.metoda_plata or 'Cash' }}</td>
+                        <td>{{ (ach.data_achizitiei | string)[:10] }}</td>
+                        <td style="color: var(--primary-blue); font-weight: bold;">{{ ach.utilizari_ramase }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-stat">
+            <h2 style="border-bottom: 2px solid #eee; padding-bottom: 10px;">Serviciu Prestat</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Angajat</th>
+                        <th>Durată</th>
+                        <th>Produse Utilizate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if servicii %}
+                    <tr>
+                        <td>{{ servicii.nume_real_angajat }} {{ servicii.prenume_real_angajat }}</td>
+                        <td><strong>{{ servicii.timp if servicii.timp else '30 min' }}</strong></td>
+                        <td>
+                            <ul>
+                                {% for prod in servicii.Produs %}
+                                    <li>{{ prod.nume_produs }}</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 20px;">Momentan nu ai servicii înregistrate.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="sectiune-card">
+    <div style="background: linear-gradient(135deg, rgb(5, 19, 98) 0%, #3c72d0 100%); width: 500px; height: 330px; display: flex; flex-direction: column; padding: 30px; border-radius: 20px; color: white; box-shadow: 0 20px 40px rgba(0,0,0,0.4); box-sizing: border-box; margin-bottom: 40px;">
+        
+        <h3 style="margin: 0 0 25px 0; letter-spacing: 2px; font-size: 14px; opacity: 0.9; text-align: center;">STOP & WASH MEMBER</h3>
+        
+        <div style="margin-bottom: 30px;">
+            <div style="font-size: 10px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px;">Titular Card</div>
+            <div style="font-size: 22px; font-weight: bold;">{{ client.nume }} {{ client.prenume }}</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+            {% if client.Achizitie and client.Achizitie|length > 0 %}
+                {% set ultima = client.Achizitie | last %}
+                <div>
+                    <div style="font-size: 10px; opacity: 0.7;">UTILIZĂRI RĂMASE</div>
+                    <div style="font-size: 18px; font-weight: bold;">{{ ultima.utilizari_ramase }}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 10px; opacity: 0.7;">ULTIMA SUMĂ</div>
+                    <div style="font-size: 18px; font-weight: bold;">{{ ultima.suma }} RON</div>
+                </div>
+            {% else %}
+                <div style="width: 100%; text-align: center; font-size: 14px; font-weight: bold;">Fără achiziții active</div>
+            {% endif %}
+        </div>
+
+        <div style="background: rgba(230, 240, 253, 0.9); padding: 12px 10px; border-radius: 12px; text-align: center; margin-top: auto; border: 1px solid rgba(255,255,255,0.2);">
+            <div style="font-family: 'Libre Barcode 39', cursive; font-size: 80px; color: #000; line-height: 0.8; margin-bottom: 5px; letter-spacing: 2px;">
+                *{{ (client._id | string)[-8:] }}*
+            </div>
+            <div style="color: #333; font-size: 11px; font-weight: 800; font-family: 'Courier New', monospace; text-transform: uppercase; letter-spacing: 2px;">
+                ID-{{ (client._id | string)[-8:] }}
+            </div>
+        </div>
+    </div>
+    <button onclick="inchideCardSiRevino()" style="background: white; border: 1px solid #ccc; padding: 12px 30px; cursor: pointer; border-radius: 8px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 200px;">
+        Înapoi la Profil
+    </button>
+</div>
+
+<script>
+function arataDoarCardul() {
+    document.getElementById("sectiune-principala").style.display = "none";
+    document.getElementById("sectiune-card").style.display = "flex";
+}
+
+function inchideCardSiRevino() {
+    document.getElementById("sectiune-card").style.display = "none";
+    document.getElementById("sectiune-principala").style.display = "block";
+}
+</script>
+
+</body>
+</html>
